@@ -46,21 +46,21 @@
 
     // === create two oppositely oriented tetrahedrons ===
     const material1 = new THREE.MeshStandardMaterial({
-      color: 0x00ffff,
-      emissive: 0x004444,
-      metalness: 0.4,
-      roughness: 0.3,
+      color: 0xFFD700, // gold
+      emissive: 0x332200,
+      metalness: 1.0,
+      roughness: 0.25,
       transparent: true,
-      opacity: 0.8
+      opacity: 0.9
     });
 
     const material2 = new THREE.MeshStandardMaterial({
-      color: 0xff00ff,
-      emissive: 0x440044,
-      metalness: 0.4,
-      roughness: 0.3,
+      color: 0xC0C0C0, // silver
+      emissive: 0x111111,
+      metalness: 1.0,
+      roughness: 0.15,
       transparent: true,
-      opacity: 0.8
+      opacity: 0.9
     });
 
     const tetraUp = new THREE.Mesh(new THREE.TetrahedronGeometry(1), material1);
@@ -76,18 +76,20 @@
     // === ground (receives shadows) ===
     const plane = new THREE.Mesh(
       new THREE.PlaneGeometry(10, 10),
-      new THREE.MeshStandardMaterial({ color: 0x111111 })
+      new THREE.MeshStandardMaterial({ color: 0xfff })
     );
     plane.rotation.x = -Math.PI / 2;
     plane.position.y = -1.5;
     plane.receiveShadow = true;
-    scene.add(plane);
+    //scene.add(plane);
 
     // === interactive controls ===
     const controls = new THREE.OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
     controls.dampingFactor = 0.05;
     controls.autoRotate = false;
+    // Disable zooming (mouse wheel / pinch)
+    controls.enableZoom = false;
 
     // === responsive on window resize ===
     window.addEventListener("resize", () => {
@@ -106,6 +108,11 @@
     }
 
     animate();
+
+    // Prevent default wheel zoom on the canvas to be extra sure
+    renderer.domElement.addEventListener('wheel', (e) => {
+      if (e.deltaY !== 0) e.preventDefault();
+    }, { passive: false });
   </script>
 </body>
 
