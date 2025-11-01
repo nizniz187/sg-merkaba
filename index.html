@@ -46,21 +46,43 @@
 
     // === create two oppositely oriented tetrahedrons ===
     const material1 = new THREE.MeshStandardMaterial({
-      color: 0xFFD700, // gold
-      emissive: 0x332200,
-      metalness: 1.0,
-      roughness: 0.25,
+      color: 0x00ffff,
+      doubleSided: true,
+      emissive: 0x004444,
+      metalness: 0.4,
+      roughness: 0.3,
       transparent: true,
-      opacity: 0.9
+      opacity: 0.5
     });
 
     const material2 = new THREE.MeshStandardMaterial({
-      color: 0xC0C0C0, // silver
-      emissive: 0x111111,
-      metalness: 1.0,
-      roughness: 0.15,
+      color: 0xff00ff,
+      doubleSided: true,
+      emissive: 0x440044,
+      metalness: 0.4,
+      roughness: 0.3,
       transparent: true,
-      opacity: 0.9
+      opacity: 0.5
+    });
+
+    // edge materials (same colors as faces)
+    const edgeMat1 = new THREE.LineBasicMaterial({ color: 0x00ffff });
+    const edgeMat2 = new THREE.LineBasicMaterial({ color: 0xff00ff });
+
+    // add edges after the meshes/groups have been created (run in a microtask so it executes
+    // after the rest of the script finishes creating tetraUp / tetraDown and applying rotations)
+    Promise.resolve().then(() => {
+      scene.traverse((obj) => {
+        if (obj.isMesh && obj.geometry && obj.geometry.type === 'TetrahedronGeometry') {
+          const edgesGeo = new THREE.EdgesGeometry(obj.geometry);
+          const edgeMat = (obj.material === material1) ? edgeMat1 : (obj.material === material2) ? edgeMat2 : new THREE.LineBasicMaterial({ color: 0xffffff });
+          // draw on top of semi-transparent faces
+          edgeMat.depthTest = false;
+          const edges = new THREE.LineSegments(edgesGeo, edgeMat);
+          edges.renderOrder = 999;
+          obj.add(edges);
+        }
+      });
     });
 
     const tetraUp = new THREE.Mesh(new THREE.TetrahedronGeometry(1), material1);
@@ -89,7 +111,7 @@
     controls.dampingFactor = 0.05;
     controls.autoRotate = false;
     // Disable zooming (mouse wheel / pinch)
-    controls.enableZoom = false;
+    //controls.enableZoom = false;
 
     // === responsive on window resize ===
     window.addEventListener("resize", () => {
@@ -110,9 +132,9 @@
     animate();
 
     // Prevent default wheel zoom on the canvas to be extra sure
-    renderer.domElement.addEventListener('wheel', (e) => {
-      if (e.deltaY !== 0) e.preventDefault();
-    }, { passive: false });
+    // renderer.domElement.addEventListener('wheel', (e) => {
+    //   if (e.deltaY !== 0) e.preventDefault();
+    // }, { passive: false });
   </script>
 </body>
 
